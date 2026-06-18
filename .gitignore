@@ -1,0 +1,17 @@
+# Виртуальное окружение
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Секреты (НИКОГДА не коммитить)
+.env
+
+# Локальная база данных и сгенерированные файлы
+proposals.db
+*.pdf

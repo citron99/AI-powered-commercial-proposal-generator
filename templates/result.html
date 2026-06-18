@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КП #{{ proposal_id }} — TrailCamp</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">TrailCamp</h1>
+            <p class="tagline">Коммерческое предложение #{{ proposal_id }}</p>
+            <nav class="nav">
+                <a href="/" class="nav-link">Создать КП</a>
+                <a href="/history" class="nav-link">История</a>
+            </nav>
+        </header>
+
+        <main class="card">
+            <div class="meta-grid">
+                <div><span class="meta-label">Клиент:</span>
+                    {{ proposal.client }}</div>
+                <div><span class="meta-label">Сумма:</span>
+                    {{ proposal.amount }} руб.</div>
+                <div><span class="meta-label">Тариф:</span>
+                    {{ plan_name }} ({{ price }} ₽)</div>
+                <div><span class="meta-label">Тональность:</span>
+                    {{ proposal.tone }}</div>
+                <div><span class="meta-label">Статус оплаты:</span>
+                    <span class="badge badge-{{ payment_status }}">
+                        {{ payment_status }}
+                    </span>
+                </div>
+                {% if proposal.email %}
+                <div><span class="meta-label">Email:</span>
+                    {{ proposal.email }}</div>
+                {% endif %}
+            </div>
+
+            {% if error %}
+            <div class="notice notice-error">{{ error }}</div>
+            {% endif %}
+
+            {% if payment_pending %}
+            <div class="notice notice-warn">
+                Платёж ещё не подтверждён. Если вы уже оплатили —
+                нажмите «Скачать PDF» ещё раз (статус проверяется автоматически).
+            </div>
+            {% endif %}
+
+            {% if not yookassa_configured %}
+            <div class="notice notice-warn">
+                <strong>Внимание:</strong> не настроены
+                <code>YOOKASSA_SHOP_ID</code> / <code>YOOKASSA_SECRET_KEY</code>.
+                Оплата будет недоступна, пока вы не заполните <code>.env</code>.
+            </div>
+            {% endif %}
+
+            <h2>Текст коммерческого предложения</h2>
+            <div class="kp-text">{{ proposal.content }}</div>
+
+            {% if proposal.content_summary %}
+            <h2>Executive Summary</h2>
+            <div class="kp-text">{{ proposal.content_summary }}</div>
+            {% endif %}
+
+            {% if proposal.content_competitors %}
+            <h2>Сравнение с конкурентами</h2>
+            <div class="kp-text">{{ proposal.content_competitors }}</div>
+            {% endif %}
+
+            <div class="actions">
+                <form action="/pay/{{ proposal_id }}" method="post">
+                    <button type="submit" class="btn btn-primary">
+                        Оплатить и скачать PDF за {{ price }} ₽
+                    </button>
+                </form>
+                <a href="/" class="btn btn-secondary">Создать новое КП</a>
+                {% if payment_status == 'succeeded' %}
+                <a href="/download/{{ proposal_id }}" class="btn btn-success">
+                    Скачать PDF снова
+                </a>
+                {% endif %}
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>TrailCamp — туристическое снаряжение</p>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>История КП — TrailCamp</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">TrailCamp</h1>
+            <p class="tagline">История коммерческих предложений</p>
+            <nav class="nav">
+                <a href="/" class="nav-link">Создать КП</a>
+                <a href="/history" class="nav-link active">История</a>
+            </nav>
+        </header>
+
+        <main class="card">
+            <h2>Все предложения</h2>
+            <p class="muted">Показано записей: {{ proposals|length }} (макс. 50).</p>
+
+            {% if not proposals %}
+            <div class="empty-state">
+                Пока нет ни одного КП.
+                <a href="/" class="btn btn-primary">Создать первое</a>
+            </div>
+            {% else %}
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Дата создания</th>
+                            <th>Клиент</th>
+                            <th>Сумма</th>
+                            <th>Тариф</th>
+                            <th>Статус оплаты</th>
+                            <th class="col-action">Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in proposals %}
+                        <tr>
+                            <td class="cell-muted">{{ p.created_at or '—' }}</td>
+                            <td class="cell-main">
+                                <a href="/result/{{ p.id }}">{{ p.client or '—' }}</a>
+                            </td>
+                            <td>{{ p.amount or '—' }}</td>
+                            <td>
+                                {% if p.plan == 'extended' %}
+                                    <span class="badge badge-extended">Расширенный</span>
+                                {% else %}
+                                    <span class="badge badge-basic">Базовый</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge badge-{{ p.payment_status }}">
+                                    {{ p.payment_status }}
+                                </span>
+                            </td>
+                            <td class="col-action">
+                                {% if p.payment_status == 'succeeded' %}
+                                    {# Оплачено — скачиваем PDF #}
+                                    <a href="/download/{{ p.id }}"
+                                       class="btn btn-success btn-sm">Скачать PDF</a>
+                                {% else %}
+                                    {# Не оплачено — предлагаем оплатить #}
+                                    <form action="/pay/{{ p.id }}" method="post" class="inline-form">
+                                        <button type="submit" class="btn btn-primary btn-sm">Оплатить</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <div class="actions">
+                <a href="/" class="btn btn-primary">Создать новое КП</a>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>TrailCamp — туристическое снаряжение</p>
+        </footer>
+    </div>
+</body>
+</html>

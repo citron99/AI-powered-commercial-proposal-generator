@@ -1,0 +1,9 @@
+fastapi==0.137.1
+uvicorn[standard]==0.49.0
+jinja2==3.1.6
+python-multipart==0.0.32
+google-generativeai==0.8.6
+reportlab
+yookassa==3.10.1
+python-dotenv
+aiosqlite==0.22.1

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-генератор КП — TrailCamp</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">TrailCamp</h1>
+            <p class="tagline">AI-генератор коммерческих предложений</p>
+            <nav class="nav">
+                <a href="/" class="nav-link">Создать КП</a>
+                <a href="/history" class="nav-link">История</a>
+            </nav>
+        </header>
+
+        <main class="card">
+            <h2>Новое коммерческое предложение</h2>
+            <p class="muted">
+                Заполните данные о клиенте и сделке. Gemini сгенерирует
+                готовый текст КП, который можно будет скачать в PDF после оплаты.
+            </p>
+
+            {% if not gemini_configured %}
+            <div class="notice notice-warn">
+                <strong>Внимание:</strong> не задан <code>GEMINI_API_KEY</code>.
+                Создайте файл <code>.env</code> по образцу
+                <code>.env.example</code>, впишите ключ и перезапустите приложение.
+            </div>
+            {% endif %}
+
+            {% if error %}
+            <div class="notice notice-error">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <form action="/generate" method="post" class="form">
+                <div class="field">
+                    <label for="client">Название клиента *</label>
+                    <input type="text" id="client" name="client"
+                           placeholder="ООО «Активный отдых»"
+                           required maxlength="200">
+                </div>
+
+                <div class="field">
+                    <label for="products">Список товаров *</label>
+                    <textarea id="products" name="products" rows="4"
+                              placeholder="Палатки Alpine Dome (10 шт.), спальники ThermaCore (10 шт.), рюкзаки Summit 60L (10 шт.)"
+                              required></textarea>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="amount">Сумма сделки, руб. *</label>
+                        <input type="number" id="amount" name="amount"
+                               placeholder="250000" min="1" step="1"
+                               inputmode="numeric" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="tone">Тональность</label>
+                        <select id="tone" name="tone">
+                            <option value="официальная">официальная</option>
+                            <option value="дружелюбная">дружелюбная</option>
+                            <option value="агрессивная">агрессивная</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="email">Email для отправки PDF (необязательно)</label>
+                    <input type="email" id="email" name="email"
+                           placeholder="manager@company.ru"
+                           maxlength="200">
+                </div>
+
+                <div class="field">
+                    <span class="label-text">Тариф</span>
+                    <div class="plan-options">
+                        <label class="plan-card">
+                            <input type="radio" name="plan" value="basic" checked>
+                            <span class="plan-body">
+                                <span class="plan-name">Базовый</span>
+                                <span class="plan-price">299 ₽</span>
+                                <span class="plan-desc">Текст КП + таблица товаров</span>
+                            </span>
+                        </label>
+                        <label class="plan-card">
+                            <input type="radio" name="plan" value="extended">
+                            <span class="plan-body">
+                                <span class="plan-name">Расширенный</span>
+                                <span class="plan-price">599 ₽</span>
+                                <span class="plan-desc">+ Executive Summary и сравнение с конкурентами</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Создать КП</button>
+            </form>
+        </main>
+
+        <footer class="footer">
+            <p>TrailCamp — туристическое снаряжение для тех, кто идёт дальше</p>
+        </footer>
+    </div>
+</body>
+</html>
